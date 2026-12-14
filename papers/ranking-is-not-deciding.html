@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking Is Not Deciding — Hamed Khosravi</title>
+<meta name="description" content="A robotics team can rank its policies long before it has the evidence to deploy one. DRIVE bounds how much worse the current pick could be than the best, after every trial.">
+<meta name="author" content="Hamed Khosravi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ranking Is Not Deciding — Hamed Khosravi">
+<meta property="og:description" content="A robotics team can rank its policies long before it has the evidence to deploy one. DRIVE bounds how much worse the current pick could be than the best, after every trial.">
+<meta property="og:url" content="https://hamedkhosravi99.github.io/papers/ranking-is-not-deciding.html">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Google Scholar reads these; they are what lets this page be indexed as the paper. -->
+<meta name="citation_title" content="Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment">
+<meta name="citation_author" content="Khosravi, Hamed">
+<meta name="citation_author" content="Kuosmanen, Ville">
+<meta name="citation_author" content="Widmaier, Felix">
+<meta name="citation_author" content="Huo, Xiaoming">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_arxiv_id" content="2612.13815">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.13815">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.13815">
+<meta property="og:image" content="https://hamedkhosravi99.github.io/assets/social/ranking-is-not-deciding.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment",
+  "name": "Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hamed Khosravi",
+      "url": "https://hamedkhosravi99.github.io/"
+    },
+    {
+      "@type": "Person",
+      "name": "Ville Kuosmanen"
+    },
+    {
+      "@type": "Person",
+      "name": "Felix Widmaier"
+    },
+    {
+      "@type": "Person",
+      "name": "Xiaoming Huo"
+    }
+  ],
+  "datePublished": "2026-12",
+  "url": "https://hamedkhosravi99.github.io/papers/ranking-is-not-deciding.html",
+  "sameAs": "https://arxiv.org/abs/2612.13815",
+  "image": "https://hamedkhosravi99.github.io/assets/social/ranking-is-not-deciding.jpg"
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>H</text></svg>">
+<link rel="stylesheet" href="../style.css?v=20261028a">
+</head>
+<body>
+
+<!-- The top bar is repeated verbatim in every page; edit all of them together. -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">Hamed Khosravi</a>
+    <nav class="topnav" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../publications.html" class="active">Publications</a>
+      <a href="../notes.html">Notes</a>
+      <a href="../news.html">News</a>
+      <a href="../presentations.html">Presentations</a>
+      <a href="../awards.html">Awards &amp; Service</a>
+      <a href="../assets/Hamed_Khosravi_CV.pdf">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <article class="paper">
+    <a class="backlink" href="../publications.html">&larr; All publications</a>
+    <h1 class="paper-title">Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment</h1>
+    <p class="paper-authors"><strong>Hamed Khosravi</strong>, Ville Kuosmanen, Felix Widmaier, Xiaoming Huo</p>
+    <p class="paper-venue">arXiv preprint arXiv:2612.13815, 2026</p>
+    <p class="paper-links">
+      <a href="https://arxiv.org/abs/2612.13815">Paper</a>
+    </p>
+
+  <figure class="paper-figure">
+    <img class="paper-fig" src="../assets/papers/drive-large.jpg" alt="(a) Candidate policies whose trial intervals are consistent with two worlds that order them differently. (b) The DRIVE loop: update the plausible worlds, bound the regret, choose the cheapest next trial, run it. (c) Robot-hours each rule needs to certify.">
+    <figcaption><strong>(a)</strong> Two worlds fit every trial interval yet order the policies
+    oppositely &mdash; the ranking is settled, the decision is not. <strong>(b)</strong> One DRIVE step
+    per trial: update the plausible worlds, bound the regret of the current pick, pick the cheapest next
+    test, run it on the robot. <strong>(c)</strong> Robot-hours to certify across ten live TriFinger
+    runs.</figcaption>
+  </figure>
+
+    <h2>The problem</h2>
+    <p>A robotics team has several trained policies for the same task and has to put one into service.
+    Comparing them means running each on a real robot, and every trial costs robot and operator time.
+    With a limited number of trials one policy can look best when another is better, so the practical
+    question is not which policy ranks first &mdash; it is whether there is yet enough evidence to
+    deploy the current pick, or whether the team should keep testing.</p>
+
+    <h2>What we do</h2>
+    <p>DRIVE &mdash; Deployment Regret Inference via Experiments &mdash; reports, after every trial, a
+    high-confidence bound on how much worse the chosen policy could be than the best one. The bound
+    stays valid even if testing stops early, so a team can look at it whenever it likes and stop the
+    moment it is small enough. It can also begin under a loose performance requirement and tighten it
+    as evidence arrives, with guarantees for both.</p>
+
+    <h2>What it buys you</h2>
+    <p>The gap between ranking and deciding turns out to be wide in practice. Across all twelve
+    ArmnetBench tasks DRIVE selects the highest-ranked policy &mdash; and yet the recorded trials
+    certify a ten-percentage-point deployment guarantee on only one of them. The ordering was never
+    the hard part. In replays, in simulated vision-language-action evaluations, and in live SO-101 and
+    TriFinger experiments, DRIVE reaches a certificate in the fewest trials.</p>
+
+    <figure class="paper-figure">
+      <img class="paper-fig" src="../assets/projects/drive-robot-cells.jpg" alt="The two live robot cells: an SO-101 arm with a BusyBox, and a TriFinger robot with a cube">
+      <figcaption>The live cells: an SO-101 arm with a BusyBox, and a TriFinger robot with the cube.</figcaption>
+    </figure>
+
+    <h2>Cite</h2>
+    <div class="bibwrap">
+      <button class="bibcopy" type="button">Copy</button>
+      <pre class="bibtex">@article{khosravi2026ranking,
+  title   = {Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment},
+  author  = {Khosravi, Hamed and Kuosmanen, Ville and Widmaier, Felix and Huo, Xiaoming},
+  journal = {arXiv preprint arXiv:2612.13815},
+  year    = {2026}
+}</pre>
+    </div>
+  </article>
+</main>
+
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightbox-img" alt="">
+  <p class="lightbox-caption" id="lightbox-caption"></p>
+</div>
+
+<footer class="foot">
+  <p>&copy; <span id="year">2026</span> Hamed Khosravi &middot; Atlanta, GA</p>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+document.querySelectorAll('.bibcopy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentElement.querySelector('.bibtex').textContent;
+    navigator.clipboard.writeText(t).then(function () {
+      b.textContent = 'Copied';
+      setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+    });
+  });
+});
+</script>
+<script>
+(function () {
+  var box = document.getElementById('lightbox');
+  if (!box) return;
+  var img = document.getElementById('lightbox-img');
+  var cap = document.getElementById('lightbox-caption');
+  function close() {
+    if (box.hidden) return;
+    box.hidden = true; img.src = ''; document.body.style.overflow = '';
+    if (location.hash === '#figure') history.back();
+  }
+  document.querySelectorAll('.paper-fig').forEach(function (fig) {
+    fig.setAttribute('role', 'button'); fig.setAttribute('tabindex', '0');
+    fig.title = 'Click to enlarge';
+    function open() {
+      img.src = fig.src; img.alt = fig.alt;
+      var fc = fig.closest('figure'); var c = fc && fc.querySelector('figcaption');
+      cap.textContent = c ? c.textContent : '';
+      box.hidden = false; document.body.style.overflow = 'hidden';
+      history.pushState(null, '', '#figure');
+    }
+    fig.addEventListener('click', open);
+    fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  window.addEventListener('popstate', function () { if (!box.hidden) { box.hidden = true; img.src = ''; document.body.style.overflow = ''; } });
+})();
+</script>
+<script>
+(function () {
+  var box = document.getElementById('lightbox');
+  if (!box) return;
+  var img = document.getElementById('lightbox-img');
+  var cap = document.getElementById('lightbox-caption');
+  function close() {
+    if (box.hidden) return;
+    box.hidden = true; img.src = ''; document.body.style.overflow = '';
+    if (location.hash === '#figure') history.back();
+  }
+  document.querySelectorAll('.paper-fig').forEach(function (fig) {
+    fig.setAttribute('role', 'button'); fig.setAttribute('tabindex', '0');
+    fig.title = 'Click to enlarge';
+    function open() {
+      img.src = fig.src; img.alt = fig.alt;
+      var fc = fig.closest('figure'); var c = fc && fc.querySelector('figcaption');
+      cap.textContent = c ? c.textContent : '';
+      box.hidden = false; document.body.style.overflow = 'hidden';
+      history.pushState(null, '', '#figure');
+    }
+    fig.addEventListener('click', open);
+    fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  window.addEventListener('popstate', function () { if (!box.hidden) { box.hidden = true; img.src = ''; document.body.style.overflow = ''; } });
+})();
+</script>
+</body>
+</html>
