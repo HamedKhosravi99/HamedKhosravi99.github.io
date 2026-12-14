@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking is cheap, deciding is not — Hamed Khosravi</title>
+<meta name="description" content="A robotics team can know which policy is best long before it has the evidence to deploy one. An interactive note on the gap between ranking and deciding.">
+<meta name="author" content="Hamed Khosravi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ranking is cheap, deciding is not — Hamed Khosravi">
+<meta property="og:description" content="A robotics team can know which policy is best long before it has the evidence to deploy one. An interactive note on the gap between ranking and deciding.">
+<meta property="og:url" content="https://hamedkhosravi99.github.io/notes/ranking-is-cheap.html">
+<meta property="og:image" content="https://hamedkhosravi99.github.io/assets/social/note-ranking.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>H</text></svg>">
+<link rel="stylesheet" href="../style.css?v=20261028a">
+</head>
+<body>
+
+<!-- The top bar is repeated verbatim in every page; edit all of them together. -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">Hamed Khosravi</a>
+    <nav class="topnav" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../publications.html">Publications</a>
+      <a href="../notes.html" class="active">Notes</a>
+      <a href="../news.html">News</a>
+      <a href="../presentations.html">Presentations</a>
+      <a href="../awards.html">Awards &amp; Service</a>
+      <a href="../assets/Hamed_Khosravi_CV.pdf">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <article class="paper note-post">
+    <a class="backlink" href="../notes.html">&larr; Notes &amp; tools</a>
+    <p class="note-kicker">Robotics &amp; evaluation &middot; <time datetime="2026-12-13">13 December 2026</time></p>
+    <h1 class="paper-title">Ranking is cheap, deciding is not</h1>
+    <p class="note-lede">A robotics team can know perfectly well which of its policies is best, and
+    still have no basis for putting it on a robot.</p>
+
+    <p>Suppose you have six trained policies for the same task and have to pick one to run in
+    production. The obvious move is to test them: run each on a real robot, count successes, take the
+    winner. Every trial costs robot time and an operator&rsquo;s attention, so you would like to stop
+    as soon as you reasonably can.</p>
+
+    <p>The question people usually ask of that data is <em>which policy is best</em>. It is the wrong
+    question, or at least the easy half of the right one. What you actually need to know before you
+    deploy is <strong>how much worse your pick could be than the best one</strong> &mdash; and those
+    two facts arrive at very different times.</p>
+
+    <div class="widget">
+      <div class="ctl">
+        <label for="eps">Guarantee you want (&epsilon;)</label>
+        <input type="range" id="eps" min="5" max="40" value="10" step="1">
+        <output id="epsOut">0.10</output>
+      </div>
+      <div class="ctl">
+        <label for="gap">How much better the best policy really is</label>
+        <input type="range" id="gap" min="2" max="20" value="8" step="1">
+        <output id="gapOut">0.08</output>
+        <button id="drvpause" type="button">Pause</button>
+      </div>
+
+      <div class="campstrip">
+        <span class="daynow">trial <span id="trialN">0</span></span>
+        <span class="campfact">ranked correctly since <strong id="rankT">not yet</strong></span>
+        <span class="campfact">certified at <strong id="certT">not yet</strong></span>
+      </div>
+
+      <svg id="drv" viewBox="0 0 700 372" role="img"
+           aria-label="Confidence intervals for six candidate robot policies narrowing as trials accumulate, and below them the bound on how much worse the chosen policy could be than the best, descending toward the tolerance."></svg>
+      <p class="note" id="drvcap"></p>
+    </div>
+
+
+    <p>Watch the two numbers in the strip. The ranking settles early: the intervals separate, policy 1
+    comes out on top, and it stays there. If all you wanted was an ordering, you could have stopped
+    long ago.</p>
+
+    <p>The bound underneath is still falling. It is the honest answer to &ldquo;how bad could this
+    choice be&rdquo;, and it stays above your tolerance for a long time after the ordering stops
+    changing &mdash; often an order of magnitude longer. Nothing is wrong with the ranking. It is just
+    that being right and being able to show you are right are priced very differently.</p>
+
+    <h2>Why the gap is so wide</h2>
+
+    <p>Pull the second slider down so the top two policies are nearly tied. The ranking takes longer
+    to settle, as you would expect. Now pull it up so policy 1 is clearly better: the ranking locks in
+    almost immediately &mdash; and the bound takes just as long as it did before.</p>
+
+    <p>That is not a bug in the method, it is the shape of the problem. Ordering two policies only
+    needs their intervals to stop overlapping. Certifying a deployment needs the intervals to be
+    <em>narrow in absolute terms</em>, because the guarantee is about magnitude, not order. A big true
+    gap makes the first job easy and does nothing at all for the second.</p>
+
+    <p>So the question a team should ask of its testing budget is not &ldquo;have we found the
+    winner&rdquo; &mdash; usually yes, long ago &mdash; but &ldquo;is the guarantee we can state yet
+    worth less than the trials it would take to tighten it&rdquo;. Tighten &epsilon; toward 0.05 and
+    watch the certificate recede out of reach.</p>
+
+    <h2>How often this bites</h2>
+
+    <p>It is not a corner case. In the paper this note comes from, DRIVE picks the highest-ranked
+    policy on <strong>all twelve</strong> ArmnetBench tasks &mdash; and the trials that were actually
+    recorded certify a ten-percentage-point deployment guarantee on <strong>one</strong> of them. The
+    rankings were never in doubt. Eleven of the twelve deployments were.</p>
+
+    <p><a href="../papers/ranking-is-not-deciding.html">Ranking Is Not Deciding</a> does the part the
+    widget skips: it reports that bound after every trial, keeps it valid when you stop early, chooses
+    which trial to spend next, and lets a team start under a loose requirement and tighten it as
+    evidence arrives. The live experiments run on SO-101 and TriFinger robots.</p>
+
+    <p class="paper-links">
+      <a href="../papers/ranking-is-not-deciding.html">Ranking Is Not Deciding</a>
+      <a href="https://arxiv.org/abs/2612.13815">Paper</a>
+      <a href="../notes/why-you-cant-look-twice.html">A related note</a>
+    </p>
+    <p class="legend">The widget runs six Bernoulli policies under round-robin testing, with an
+    anytime-valid confidence sequence on each and a union bound across the six, so the bound it draws
+    is valid at every trial at once. It is a simplified stand-in for the paper&rsquo;s procedure, which
+    also chooses <em>which</em> trial to run next rather than cycling.</p>
+  </article>
+</main>
+
+<footer class="foot">
+  <p>&copy; <span id="year">2026</span> Hamed Khosravi &middot; Atlanta, GA</p>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>(function () {
+  var K=6, RHO2=1/40, ALPHA=0.10, PX0=206, PX1=470, ROW=26, TOP=52;
+  var GX0=206, GX1=664, GY0=238, GY1=338, TMAX=2600;
+
+  var svg=document.getElementById('drv'), cap=document.getElementById('drvcap');
+  var sE=document.getElementById('eps'), oE=document.getElementById('epsOut');
+  var sG=document.getElementById('gap'), oG=document.getElementById('gapOut');
+  var btn=document.getElementById('drvpause');
+  var tEl=document.getElementById('trialN'), rEl=document.getElementById('rankT'), cEl=document.getElementById('certT');
+
+  function half(n,a){ n=Math.max(n,1);
+    return Math.sqrt((2*0.25*(n*RHO2+1)/(n*n*RHO2))*Math.log(Math.sqrt(n*RHO2+1)/a)); }
+
+  var p, w, n, t, rankedSince, certAt, rhoHist, running=true, raf=null, last=0;
+
+  function reset(){
+    var g=+sG.value/100;
+    p=[0.72, 0.72-g]; for(var i=2;i<K;i++) p.push(Math.max(0.05, 0.72-g-0.07*(i-1)));
+    w=new Array(K).fill(0); n=new Array(K).fill(0);
+    t=0; rankedSince=null; certAt=null; rhoHist=[];
+  }
+
+  function step(dt){
+    if (t>=TMAX) { reset(); return; }
+    // advance by elapsed time, not by frame: a backgrounded tab throttles rAF to ~1fps
+    var reps=Math.max(1, Math.min(200, Math.round(dt*110)));
+    for (var rep=0; rep<reps; rep++) {
+      if (t>=TMAX) break;
+      var a=0; for(var i=1;i<K;i++) if(n[i]<n[a]) a=i;   // round robin
+      n[a]++; if (Math.random()<p[a]) w[a]++;
+      t++;
+    }
+    var mu=[], h=[];
+    for (var i=0;i<K;i++){ mu.push(n[i]?w[i]/n[i]:0.5); h.push(half(n[i], ALPHA/K)); }
+    var pick=0; for(i=1;i<K;i++) if(mu[i]>mu[pick]) pick=i;
+    var hi=-1e9; for(i=0;i<K;i++) hi=Math.max(hi, mu[i]+h[i]);
+    var rho=Math.max(0, hi-(mu[pick]-h[pick]));
+    var ok = pick===0;
+    if (ok && rankedSince===null) rankedSince=t;
+    if (!ok) { rankedSince=null; certAt=null; }
+    var eps=+sE.value/100;
+    if (certAt===null && ok && rho<=eps) certAt=t;
+    if (certAt!==null && rho>eps) certAt=null;
+    rhoHist.push([t,rho]); if (rhoHist.length>900) rhoHist.shift();
+    return {mu:mu,h:h,pick:pick,rho:rho,eps:eps};
+  }
+
+  function draw(st){
+    if (!st) return;
+    var g=[], eps=st.eps;
+    g.push('<text x="'+PX0+'" y="26" font-size="12.5" fill="var(--fg-faint)">what the trials say about each policy</text>');
+    g.push('<text x="'+(PX1+16)+'" y="26" font-size="12.5" fill="var(--fg-faint)">success rate</text>');
+    for (var i=0;i<K;i++){
+      var y=TOP+i*ROW, lo=Math.max(0,st.mu[i]-st.h[i]), hiv=Math.min(1,st.mu[i]+st.h[i]);
+      var x=function(v){ return PX0+(PX1-PX0)*v; };
+      var best=(i===0), chosen=(i===st.pick);
+      g.push('<text x="'+(PX0-14)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="'+
+             (best?'var(--sub)':'var(--fg-muted)')+'">policy '+(i+1)+(best?' ★':'')+'</text>');
+      g.push('<line x1="'+x(lo).toFixed(1)+'" y1="'+y+'" x2="'+x(hiv).toFixed(1)+'" y2="'+y+
+             '" stroke="'+(chosen?'var(--est)':'var(--tick)')+'" stroke-width="'+(chosen?6:5)+
+             '" stroke-linecap="round" opacity="'+(chosen?1:0.85)+'"/>');
+      g.push('<circle cx="'+x(st.mu[i]).toFixed(1)+'" cy="'+y+'" r="3" fill="'+
+             (chosen?'var(--est)':'var(--fg-muted)')+'"/>');
+      if (chosen) g.push('<text x="'+(PX1+16)+'" y="'+(y+4)+'" font-size="11.5" fill="var(--est)">deploying this one</text>');
+    }
+    // the regret bound coming down to the tolerance
+    g.push('<text x="'+GX0+'" y="'+(GY0-12)+'" font-size="12.5" fill="var(--fg-faint)">bound on how much worse the pick could be</text>');
+    var YMAX=1.0;
+    var py=function(v){ return GY1-Math.min(v,YMAX)/YMAX*(GY1-GY0); };
+    [0.25,0.5,0.75].forEach(function(v){
+      g.push('<line x1="'+GX0+'" y1="'+py(v).toFixed(1)+'" x2="'+GX1+'" y2="'+py(v).toFixed(1)+'" stroke="var(--rule)" stroke-width="1"/>');
+      g.push('<text x="'+(GX0-8)+'" y="'+(py(v)+4).toFixed(1)+'" text-anchor="end" font-size="10.5" fill="var(--fg-faint)">'+v.toFixed(2)+'</text>');
+    });
+    g.push('<line x1="'+GX0+'" y1="'+py(eps).toFixed(1)+'" x2="'+GX1+'" y2="'+py(eps).toFixed(1)+
+           '" stroke="var(--probe)" stroke-width="1.4" stroke-dasharray="5 3"/>');
+    g.push('<text x="'+(GX1+6)+'" y="'+(py(eps)+4).toFixed(1)+'" font-size="11" fill="var(--probe)">ε</text>');
+    var d='';
+    rhoHist.forEach(function(e,i){ var xx=GX0+(GX1-GX0)*e[0]/TMAX, yy=py(e[1]);
+      d+=(i?'L':'M')+xx.toFixed(1)+','+yy.toFixed(1); });
+    g.push('<path d="'+d+'" fill="none" stroke="var(--est)" stroke-width="2.2" stroke-linejoin="round"/>');
+    if (rankedSince!==null){
+      var rx=GX0+(GX1-GX0)*rankedSince/TMAX;
+      g.push('<line x1="'+rx.toFixed(1)+'" y1="'+GY0+'" x2="'+rx.toFixed(1)+'" y2="'+GY1+'" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      g.push('<text x="'+(rx+5).toFixed(1)+'" y="'+(GY0+12)+'" font-size="10.5" fill="var(--sub)">ranked</text>');
+    }
+    if (certAt!==null){
+      var cx=GX0+(GX1-GX0)*certAt/TMAX;
+      g.push('<line x1="'+cx.toFixed(1)+'" y1="'+GY0+'" x2="'+cx.toFixed(1)+'" y2="'+GY1+'" stroke="var(--est)" stroke-width="1.6"/>');
+      g.push('<text x="'+(cx+5).toFixed(1)+'" y="'+(GY0+12)+'" font-size="10.5" fill="var(--est)">certified</text>');
+    }
+    g.push('<line x1="'+GX0+'" y1="'+GY1+'" x2="'+GX1+'" y2="'+GY1+'" stroke="var(--tick)"/>');
+    g.push('<text x="'+GX0+'" y="'+(GY1+20)+'" font-size="11" fill="var(--fg-faint)">robot trials →</text>');
+    svg.innerHTML=g.join('');
+
+    tEl.textContent=t;
+    rEl.textContent=rankedSince===null?'not yet':('trial '+rankedSince);
+    cEl.textContent=certAt===null?'not yet':('trial '+certAt);
+    cap.textContent = certAt!==null
+      ? 'Certified: the bound is under ε, so the team can stop and deploy with that guarantee.'
+      : (rankedSince!==null
+         ? 'The ranking is already right — policy 1 is on top. The bound is still above ε, so there is not yet evidence to deploy on.'
+         : 'Too few trials to tell the policies apart. The intervals still overlap.');
+  }
+
+  function loop(ts){
+    if(!last) last=ts;
+    if(running && ts-last>55){ var dt=(ts-last)/1000; last=ts; draw(step(dt)); }
+    raf=requestAnimationFrame(loop);
+  }
+  sE.addEventListener('input',function(){ oE.textContent=(+sE.value/100).toFixed(2); certAt=null; });
+  sG.addEventListener('input',function(){ oG.textContent=(+sG.value/100).toFixed(2); reset(); });
+  btn.addEventListener('click',function(){ running=!running; btn.textContent=running?'Pause':'Play'; last=0; });
+  oE.textContent=(+sE.value/100).toFixed(2); oG.textContent=(+sG.value/100).toFixed(2);
+  reset(); draw(step(0.05)); raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
