@@ -209,10 +209,11 @@
     adaptive attackers from aggregate data.</p>
 
     <p class="legend">This is a working demonstration of the methods in the two papers below, not
-    their experiment code. It takes the version of each that runs live in a browser: constant bets
-    rather than a predictable sequence, the polynomial-time shortcut rather than enumerating every
-    ordering, and the final counts rather than the running maximum over time &mdash; each of which
-    certifies no more than the full method would. The rank machinery is applied here to pairwise
+    their experiment code. It takes the version of each that runs live in a browser: a constant bet
+    per gambler, which the method allows as a special case of a bet chosen from the past; the
+    polynomial-time shortcut rather than an enumeration of every ordering; and the final counts
+    rather than the running maximum over time. The last two certify no more than the full method
+    would, so nothing here claims more than the papers prove. The rank machinery is applied here to pairwise
     battle records, which the ranking paper leaves out of its own scope; what makes that legitimate
     is that its guarantee asks only for one non-negative evidence process per ordered pair, and the
     capped betting wealth is one. Reported together, the two guarantees hold at twice the level you
