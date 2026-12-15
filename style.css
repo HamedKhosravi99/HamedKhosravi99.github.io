@@ -1116,6 +1116,10 @@ table.calc td.was { color: var(--faint); font-variant-numeric: tabular-nums; tex
 .fmthelp { font-size: 0.82rem; color: var(--faint); line-height: 1.7; margin-top: 0.8rem; }
 .fmthelp code { font-size: 0.95em; }
 
+.paper ul.points { margin: 0 0 1.3rem; padding-left: 1.15rem; }
+.paper ul.points li { margin-bottom: 0.65rem; line-height: 1.68; }
+.paper ul.points li::marker { color: var(--faint); }
+
 @media (max-width: 560px) {
   .opts { grid-template-columns: 1fr; }
   .tabs button { padding: 0.45rem 0.55rem; font-size: 0.82rem; }

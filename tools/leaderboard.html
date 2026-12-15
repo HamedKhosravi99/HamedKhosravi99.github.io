@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://hamedkhosravi99.github.io/tools/leaderboard.html">
 <meta property="og:image" content="https://hamedkhosravi99.github.io/assets/social/rank-confidence-sequences.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>H</text></svg>">
-<link rel="stylesheet" href="../style.css?v=20261214a">
+<link rel="stylesheet" href="../style.css?v=20261214b">
 </head>
 <body>
 
@@ -40,10 +40,9 @@
     <h1 class="paper-title">Leaderboard calculator</h1>
     <p class="paper-venue">Anytime-valid rank certificates and corruption tolerances for your own pairwise results</p>
 
-    <p>Give it a set of models and who beat whom. It returns, for every claim, how much tampering
-    the evidence could absorb before the claim stops holding &mdash; and which parts of the ranking
-    are certified once all the claims are held together. Everything runs in your browser; no file
-    you choose ever leaves the page.</p>
+    <p>Give it a set of models or agents and who beat whom. For every claim you get how much
+    tampering it survives; hold the claims together and you get the ranking. Runs in your browser
+    &mdash; no file you choose leaves the page.</p>
 
     <h2 class="subhead">1 &middot; Your results</h2>
 
@@ -169,55 +168,34 @@
 
     <h2>What it is doing</h2>
 
-    <p>Each claim is backed by a <strong>gambler</strong>, not a <i>p</i>-value. The gambler starts
-    with one unit and bets a fixed fraction on the leader at every record, so its wealth after
-    <i>t</i> records measures the evidence that the leader is genuinely better. Betting is capped,
-    which is what makes the rest possible: whatever an attacker does to a single record, it can
-    multiply that wealth by only a bounded amount. Fourteen gamblers run in parallel at bet sizes
-    from 1 down to 0.011, because the best bet depends on a margin nobody knows in advance, and
-    their average is reported.</p>
+    <ul class="points">
+      <li><strong>A gambler, not a <i>p</i>-value.</strong> It bets a capped fraction on the leader at
+      every record; its wealth is the evidence. The cap is what bounds the damage one corrupted record
+      can do. Fourteen bet sizes run in parallel and are averaged.</li>
 
-    <p>Tampering has a price in <strong>nats</strong>, the natural logarithm of wealth. Planting a
-    forged record can only multiply the wealth by at most <code>1 + &lambda;/2</code>; overwriting a
-    record that has already been seen can move it from as low as <code>1 &minus; &lambda;/2</code> to
-    as high as <code>1 + &lambda;/2</code>, which is roughly twice as far. So the
-    <strong>tolerance</strong> &mdash; the number of corrupted records the evidence could have
-    absorbed &mdash; is about half as large against an attacker who overwrites what it sees as
-    against one who can only forge. That factor of two is not a modelling choice: neither price can
-    be lowered without losing the guarantee.</p>
+      <li><strong>Tampering has a price.</strong> A forged record multiplies the wealth by at most
+      <code>1 + &lambda;/2</code>; overwriting one already seen moves it twice as far. So the tolerance
+      roughly halves against an attacker who edits what it sees. Neither price can be lowered.</li>
 
-    <p>What the certificate actually says is conditional: <em>the leader has had an edge over the
-    trailer, unless more than B of these records were corrupted.</em> It never asserts that nothing
-    was tampered with, because nobody observes that. It says how much tampering the evidence rules
-    out. An attacker may watch every certificate as it is published, spend its whole budget in one
-    burst, and corrupt as many records as it likes; the probability that any published statement is
-    false is still at most your error level.</p>
+      <li><strong>The certificate is conditional.</strong> <em>This model leads, unless more than B of
+      these records were corrupted.</em> It never claims the data are clean &mdash; only how much
+      tampering the evidence rules out. The attacker may watch every certificate and spend its whole
+      budget at the worst moment.</li>
 
-    <p><strong>Holding the whole ranking together</strong> is a different correction from splitting
-    the level across the rows of a table. A dominance is certified once every ordering of the models
-    that contradicts it has been ruled out &mdash; and a third model can rule one out indirectly, since
-    strong evidence that <i>A</i> beats <i>C</i> and that <i>C</i> beats <i>B</i> is also evidence
-    that <i>A</i> beats <i>B</i>. Rank intervals, tiers and top-<i>k</i> membership are then read off
-    the certified dominances, and inherit their guarantee: with probability at least
-    1 &minus; &alpha;, no false statement appears in any report, at any time.</p>
+      <li><strong>Timing does not matter.</strong> With a fixed bet the wealth depends on the counts,
+      not their order, so a burst and a trickle reach the same tolerance. That is why counts suffice.</li>
 
-    <p><strong>Why the timing of an attack does not appear anywhere.</strong> With a fixed bet per
-    gambler, the wealth is a product of one factor per record, so it depends on how many wins,
-    losses and ties there were and not on the order they arrived in. A burst of forged votes at the
-    worst possible moment and the same number dribbled in at random reach exactly the same
-    tolerance. This is why the calculator needs only counts, and why it can say something about
-    adaptive attackers from aggregate data.</p>
+      <li><strong>The ranking is more than a row-by-row correction.</strong> A third model settles a
+      pair indirectly: <i>A</i> &#8827; <i>C</i> and <i>C</i> &#8827; <i>B</i> is evidence for
+      <i>A</i> &#8827; <i>B</i>. Rank intervals, tiers and top-<i>k</i> inherit the guarantee.</li>
+    </ul>
 
-    <p class="legend">This is a working demonstration of the methods in the two papers below, not
-    their experiment code. It takes the version of each that runs live in a browser: a constant bet
-    per gambler, which the method allows as a special case of a bet chosen from the past; the
-    polynomial-time shortcut rather than an enumeration of every ordering; and the final counts
-    rather than the running maximum over time. The last two certify no more than the full method
-    would, so nothing here claims more than the papers prove. The rank machinery is applied here to pairwise
-    battle records, which the ranking paper leaves out of its own scope; what makes that legitimate
-    is that its guarantee asks only for one non-negative evidence process per ordered pair, and the
-    capped betting wealth is one. Reported together, the two guarantees hold at twice the level you
-    choose.</p>
+    <p class="legend">A demonstration of the two papers below, not their experiment code: a constant
+    bet per gambler (a special case the method allows), the polynomial-time shortcut instead of
+    enumerating orderings, and final counts instead of the running maximum. The last two certify no
+    more than the full method. The rank machinery is applied to battle records, outside the ranking
+    paper's own scope &mdash; legitimate because its guarantee asks only for one non-negative evidence
+    process per ordered pair, which the betting wealth is. Together the two hold at twice your level.</p>
 
     <p class="paper-links">
       <a href="../papers/certified-corruption-budgets.html">Certified Corruption Budgets</a>
@@ -762,12 +740,10 @@ function renderRank(C, o) {
       '<td class="' + (sharper ? 'num was' : 'num') + '">' + (r.L2 === r.U2 ? r.L2 : r.L2 + '&ndash;' + r.U2) + '</td></tr>');
   });
   h.push('</tbody></table></div>');
-  h.push('<p class="legend"><strong>certified rank</strong> is the set of ranks that no surviving ' +
-    'ordering of the models rules out; a single number means the position is pinned. ' +
-    '<strong>tier</strong> is one more than the longest chain of models certified above it, so a model ' +
-    'in tier <i>s</i> has true rank <i>s</i> or worse. The last column is what the same evidence gives ' +
-    'when each pair is judged on its own direct record, with the level split across pairs and nothing ' +
-    'borrowed from third models.</p>');
+  h.push('<p class="legend"><strong>certified rank</strong> is the set of ranks no surviving ordering ' +
+    'rules out; one number means the position is pinned. <strong>tier</strong> is one more than the ' +
+    'longest chain certified above it, so tier <i>s</i> means true rank <i>s</i> or worse. The last ' +
+    'column judges each pair on its direct record alone, borrowing nothing from third models.</p>');
   box.innerHTML = h.join('');
   box.setAttribute('data-k', kSel);
   var ks = $('topk');
@@ -781,10 +757,10 @@ function renderRank(C, o) {
 function renderAttack(eff, o, alphaEff) {
   var box = $('atkOut'), A = eff.atk;
   if (!A) {
-    box.innerHTML = '<p class="legend">Pick a matchup, decide who the attacker wants to win, and ' +
-      'choose how it cheats. <strong>Forging</strong> plants records the normal process never produced, ' +
-      'the way a fleet of fake accounts does. <strong>Flipping</strong> overwrites genuine losses with ' +
-      'wins, the way a colluding annotator does, so it moves the count twice as far per record.</p>';
+    box.innerHTML = '<p class="legend"><strong>Forging</strong> plants records the normal process ' +
+      'never produced, the way a fleet of fake accounts does. <strong>Flipping</strong> overwrites ' +
+      'genuine losses with wins, the way a colluding annotator does, so it moves the count twice as ' +
+      'far per record.</p>';
     return;
   }
   var favA = (A.favour === A.who[0]), other = favA ? A.who[1] : A.who[0];
@@ -892,12 +868,11 @@ function compute() {
       '<td>' + tag + '</td></tr>');
   });
   h.push('</tbody></table></div>');
-  h.push('<p class="legend"><strong>evidence</strong> is the gambler&rsquo;s log-wealth in nats against the ' +
-    'threshold it has to clear, ' + (-Math.log(alphaEff)).toFixed(1) + ' at this setting. ' +
-    '<strong>tolerance</strong> is how many of these records could have been corrupted with the claim ' +
-    'still holding, and <strong>share</strong> is that count as a fraction of the records &mdash; the ' +
-    'fraction of the vote an attacker would have to control. <em>Clean data only</em> means the claim ' +
-    'clears the level but absorbs no tampering at all.</p>');
+  h.push('<p class="legend"><strong>evidence</strong> is log-wealth in nats against the threshold it ' +
+    'must clear, ' + (-Math.log(alphaEff)).toFixed(1) + ' here. <strong>tolerance</strong> is how many ' +
+    'records could have been corrupted with the claim still holding; <strong>share</strong> is that as ' +
+    'a fraction of the records &mdash; how much of the vote an attacker would need. <em>Clean data ' +
+    'only</em> means the claim clears the level but absorbs no tampering.</p>');
   out.innerHTML = h.join('');
   renderRank(eff.C, o);
 }
