@@ -6,11 +6,11 @@
 
 :root {
   --bg:        #ffffff;
-  --surface:   #f7f7f5;
+  --surface:   #fafafa;
   --text:      #22262b;
   --muted:     #6b7280;
   --faint:     #9aa1ab;
-  --rule:      #e4e4e0;
+  --rule:      #e6e6e6;
   --accent:    #9c5221;   /* warm rust — reads as ink, not decoration */
   --accent-bg: #f4ece5;
   --colw:      58rem;   /* wide enough to fill a laptop screen; ~100 characters per line */
